@@ -73,14 +73,16 @@ h1 em{font-style:italic;color:#F3B9C5}
 .head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
 
 /* работы */
-.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:150px;gap:12px}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;grid-auto-flow:dense;gap:12px}
 .gal button{padding:0;border:0;cursor:zoom-in;border-radius:16px;overflow:hidden;background:none}
 .gal .ph{width:100%;height:100%;transition:transform .5s}
 .gal button:hover .ph{transform:scale(1.04)}
-.gal .t1{grid-row:span 2}.gal .t2{grid-column:span 2;grid-row:span 2}.gal .t3{grid-row:span 2}
+.gal .t2{grid-column:span 2;grid-row:span 2}.gal .t3{grid-row:span 2}
 dialog{border:0;border-radius:18px;padding:0;max-width:min(92vw,900px);background:#000}
 dialog::backdrop{background:rgba(20,6,10,.8)}
-dialog .ph{width:min(92vw,900px);aspect-ratio:4/5;max-height:86vh}
+dialog .ph{background:#000;display:flex;justify-content:center}
+dialog .ph img{position:static;width:auto;height:auto;max-width:min(92vw,900px);max-height:86vh}
+dialog .ph::after{display:none}
 dialog form{position:absolute;top:10px;right:10px;z-index:2}
 dialog form button{background:#fff;border:0;border-radius:999px;width:40px;height:40px;font-size:22px;cursor:pointer}
 
@@ -100,6 +102,7 @@ dialog form button{background:#fff;border:0;border-radius:999px;width:40px;heigh
 /* мастера */
 .masters{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .master .ph{aspect-ratio:4/5;border-radius:18px}
+.ini{position:absolute;inset:0;display:grid;place-items:center;font:500 120px/1 var(--display);color:rgba(255,255,255,.55)}
 .master h3{margin-top:16px;font:600 30px/1.1 var(--display)}
 .master p{color:var(--muted);font-size:15px}
 
@@ -138,7 +141,7 @@ footer a{color:#fff}
   .hero .wrap{grid-template-columns:1fr}
   .hero-ph{aspect-ratio:1/1;border-radius:200px 200px 20px 20px;max-width:420px}
   .hero .facts{grid-template-columns:1fr 1fr}
-  .gal{grid-template-columns:repeat(2,1fr);grid-auto-rows:130px}
+  .gal{grid-template-columns:repeat(2,1fr);grid-auto-rows:150px}
   .gal .t2{grid-column:span 2}
   .row{grid-template-columns:1fr auto;padding:18px 20px}
   .row .m{grid-column:1}
@@ -266,7 +269,7 @@ footer a{color:#fff}
 
 <div class="stick"><a class="btn" data-book href="#">Записаться в Телеграме</a></div>
 
-<dialog id="lb"><form method="dialog"><button aria-label="Закрыть">×</button></form><div class="ph" id="lbPh"><img id="lbImg" alt="" onerror="this.remove()"></div></dialog>
+<dialog id="lb"><form method="dialog"><button aria-label="Закрыть">×</button></form><div class="ph" id="lbPh"><img id="lbImg" alt=""></div></dialog>
 
 <script src="data.js"></script>
 <script>
@@ -289,15 +292,15 @@ $("#orderLink").href = CONTACT;
 /* работы */
 const palette = [["#e8b4bf","#6d1530"],["#f0d3c8","#b5736c"],["#f2e3df","#c9a9a6"],["#c3c9d4","#5b6477"],
                  ["#d8c2c9","#4a2331"],["#efc9d1","#a4304f"],["#e9cdb9","#8d5a45"],["#cdb4c6","#5d3a55"]];
-const shapes = ["t1","","t2","","t3","","",""];
+const shapes = ["t2","t3","t3","","","",""];
 const gal = $("#gal");
-palette.forEach((c,i) => {
+palette.slice(0,7).forEach((c,i) => {
+  const n = "0" + (i+2), src = `img/${n}.jpg`;
   const b = document.createElement("button");
   b.className = shapes[i]; b.setAttribute("aria-label","Открыть работу " + (i+1));
-  b.innerHTML = `<div class="ph" style="--c1:${c[0]};--c2:${c[1]}"><img src="img/0${i+1}.jpg" alt="Работа мастера ${i+1}" loading="lazy" onerror="this.remove()"></div>`;
-  b.onclick = () => { const p=$("#lbPh"); p.style.setProperty("--c1",c[0]); p.style.setProperty("--c2",c[1]);
-    let img=$("#lbImg"); if(!img){img=document.createElement("img");img.id="lbImg";img.onerror=()=>img.remove();p.appendChild(img);}
-    img.alt="Работа мастера "+(i+1); img.src="img/0"+(i+1)+".jpg"; $("#lb").showModal(); };
+  b.innerHTML = `<div class="ph" style="--c1:${c[0]};--c2:${c[1]}"><img src="${src}" alt="Работа мастера ${i+1}" loading="lazy"></div>`;
+  b.querySelector("img").onerror = () => b.remove();   // нет файла: плитку не показываем
+  b.onclick = () => { $("#lbImg").alt = "Работа мастера " + (i+1); $("#lbImg").src = src; $("#lb").showModal(); };
   gal.appendChild(b);
 });
 $("#lb").addEventListener("click", e => { if (e.target.id === "lb") e.target.close(); });
@@ -318,7 +321,7 @@ showCat(D.categories[0].id);
 
 /* мастера */
 const mc = [["#e3b8c0","#7a2a40"],["#d9c3cf","#55304a"],["#e8cfc2","#94604d"]];
-$("#masters").innerHTML = D.masters.map((m,i) => `<article class="master"><div class="ph" style="--c1:${mc[i][0]};--c2:${mc[i][1]}"><img src="img/m${i+1}.jpg" alt="Мастер ${m.name}" loading="lazy" onerror="this.remove()"></div><h3>${m.name}</h3><p>${m.role}</p></article>`).join("");
+$("#masters").innerHTML = D.masters.map((m,i) => `<article class="master"><div class="ph" style="--c1:${mc[i][0]};--c2:${mc[i][1]}"><span class="ini">${m.name[0]}</span><img src="img/m${i+1}.jpg" alt="Мастер ${m.name}" loading="lazy" onerror="this.remove()"></div><h3>${m.name}</h3><p>${m.role}</p></article>`).join("");
 </script>
 </body>
 </html>
